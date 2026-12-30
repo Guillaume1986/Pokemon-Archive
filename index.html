@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon classeur de cartes</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2A2E86">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Classeur">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232A2E86'/%3E%3Crect x='20' y='12' width='28' height='40' rx='4' fill='%23FFD23F'/%3E%3Ccircle cx='12' cy='22' r='3' fill='%23fff'/%3E%3Ccircle cx='12' cy='42' r='3' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Classeur : couverture indigo, pages bleu pâle, étiquettes de prix jaunes.
+   Fredoka pour les titres et les chiffres, Lexend pour le texte
+   (dessinée pour faciliter la lecture, utile pour un enfant qui apprend à lire). */
+:root{
+  --bg:#E9ECF7; --surface:#fff; --ink:#1A1D4A; --ink2:#565B88; --line:#CDD3EA;
+  --binder:#2A2E86; --binder2:#1F2269; --pocket:#DCE1F3; --sticker:#FFD23F; --sticker2:#D9A800;
+  --up:#0B7A53; --down:#B62A45; --series:#3B41C5;
+  --display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  --text:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--text);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sticker);outline-offset:2px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Couverture */
+.cover{background:var(--binder);color:#fff;padding:14px 0 30px;position:relative}
+.cover .wrap{display:flex;align-items:center;gap:10px}
+.cover h1{font:600 1.45rem/1.15 var(--display);flex:1;min-width:0;overflow-wrap:anywhere}
+.rings{position:absolute;left:0;right:0;bottom:-7px;height:14px;display:flex;justify-content:center;gap:56px;pointer-events:none}
+.rings i{width:14px;height:14px;border-radius:50%;background:var(--bg);box-shadow:inset 0 2px 0 rgba(26,29,74,.25)}
+.chip{font-size:.8rem;display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:99px;background:var(--binder2);white-space:nowrap}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:#9AA0D8}
+.chip.on::before{background:#5BE0A6}.chip.err::before{background:#FF8C9F}
+.iconbtn{background:var(--binder2);border:0;color:#fff;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.sticker{display:inline-block;background:var(--sticker);color:var(--ink);font:600 1rem/1 var(--display);padding:.32em .55em .36em;border-radius:5px 12px 6px 11px;box-shadow:0 2px 0 var(--sticker2);transform:rotate(-2deg);white-space:nowrap}
+.sticker.none{background:#fff;box-shadow:0 2px 0 var(--line);color:var(--ink2);font-weight:500}
+.summary{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:22px 0 6px}
+.summary .sticker{font-size:2.1rem}
+.summary p{color:var(--ink2);font-size:.95rem;line-height:1.3}
+.progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0}
+.progress b{display:block;height:100%;background:var(--binder);width:0;transition:width .2s}
+
+/* Champs */
+.bar{display:flex;gap:8px;margin:14px 0}
+.field{flex:1;min-width:0;height:48px;border:2px solid var(--line);border-radius:12px;background:var(--surface);padding:0 14px}
+.field:focus{border-color:var(--binder);outline:0}
+.field.num{flex:0 0 84px}
+select.field{flex:0 1 auto;min-width:0;padding:0 6px 0 10px}
+.seg{display:flex;background:var(--pocket);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:42px;border:0;border-radius:9px;background:transparent;font-weight:600;color:var(--ink2);padding:4px 8px}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.btn{text-decoration:none;min-height:50px;border:0;border-radius:13px;background:var(--binder);color:#fff;font:600 1.08rem var(--display);padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.wide{width:100%}
+.btn.quiet{background:var(--pocket);color:var(--ink)}
+.btn.danger{background:#fff;color:var(--down);border:2px solid currentColor}
+.btn:disabled{opacity:.5;cursor:default}
+.hint{color:var(--ink2);font-size:.95rem;margin:10px 0}
+.empty{text-align:center;padding:38px 10px;display:grid;gap:14px;justify-items:center}
+.empty h2{font:600 1.35rem var(--display)}
+
+/* Pages du classeur : 9 pochettes par page */
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.page{background:var(--surface);border-radius:14px;padding:10px 10px 12px;box-shadow:0 1px 0 var(--line)}
+.page h3{font:500 .9rem var(--display);color:var(--ink2);margin:0 2px 8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid.free{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.pocket{position:relative;display:block;width:100%;padding:5px;border:0;border-radius:9px;background:var(--pocket);text-align:left}
+.pocket::before{content:"";position:absolute;left:5px;right:5px;top:2px;height:2px;border-radius:2px;background:rgba(255,255,255,.9)}
+.pocket img,.noimg{display:block;width:100%;aspect-ratio:245/337;border-radius:5px;object-fit:cover;background:#C9D0EA}
+.noimg{display:grid;place-items:center;text-align:center;padding:6px;font-size:.78rem;line-height:1.2;color:var(--ink);overflow:hidden}
+.pocket .sticker{position:absolute;right:-3px;bottom:-4px;font-size:.86rem}
+.qty{position:absolute;left:-4px;top:-4px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:var(--binder);color:#fff;font:600 .88rem/26px var(--display);text-align:center;border:2px solid var(--surface);z-index:1}
+.pocket.blank{text-decoration:none;background:transparent;border:2px dashed var(--line);aspect-ratio:255/347;display:grid;place-items:center;color:var(--ink2);font:600 1.6rem var(--display)}
+.pocket.blank::before{display:none}
+.pocket small{display:block;font-size:.76rem;line-height:1.3;color:var(--ink2);margin-top:5px}
+.pocket small b,.pocket small span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pocket small b{color:var(--ink);font-weight:600}
+.pocket.own{box-shadow:0 0 0 3px var(--up)}
+
+/* Extensions */
+.setrow{display:flex;align-items:center;gap:12px;width:100%;border:0;background:var(--surface);border-radius:12px;padding:10px 12px;margin-bottom:8px;text-align:left;min-height:62px}
+.setrow img{width:76px;height:40px;object-fit:contain;flex:none}
+.setrow .ph{width:76px;flex:none}
+.setrow b{flex:1;min-width:0;font-weight:600;line-height:1.2}
+.setrow span{color:var(--ink2);font-size:.88rem;white-space:nowrap}
+.back{background:none;border:0;padding:10px 0;font-weight:600;color:var(--binder);display:inline-flex;gap:6px;align-items:center;min-height:44px}
+
+/* Valeur */
+.block{background:var(--surface);border-radius:14px;padding:16px;margin:16px 0;box-shadow:0 1px 0 var(--line)}
+.block h2{font:600 1.15rem var(--display);margin-bottom:10px}
+.delta{font-weight:600}.delta.up{color:var(--up)}.delta.down{color:var(--down)}
+.row{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:7px 0;text-align:left;border-top:1px solid var(--bg)}
+.row:first-of-type{border-top:0}
+.row img,.row .noimg{width:42px;border-radius:4px;flex:none;font-size:0}
+.row div{flex:1;min-width:0;line-height:1.3}
+.row div small{display:block;color:var(--ink2);font-size:.85rem}
+.row strong{font:600 1rem var(--display);white-space:nowrap;text-align:right}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.chart text{font:400 12px var(--text);fill:var(--ink2)}
+.chart .end{font:600 13px var(--display);fill:var(--ink)}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:#fff;border-radius:8px;padding:5px 9px;font-size:.85rem;line-height:1.25;white-space:nowrap;transform:translateX(-50%)}
+.tip b{font:600 1rem var(--display);display:block}
+.bars{display:grid;grid-template-columns:minmax(0,9.5em) 1fr auto;gap:8px 10px;align-items:center;font-size:.92rem}
+.bars span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars i{display:block;height:12px;background:var(--series);border-radius:0 4px 4px 0;min-width:2px}
+.bars em{font:600 .92rem var(--display);font-style:normal;text-align:right}
+details summary{cursor:pointer;color:var(--binder);font-weight:600;margin-top:10px;min-height:32px}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin-top:6px}
+td,th{text-align:left;padding:4px 0;border-top:1px solid var(--bg);font-weight:400}
+td:last-child,th:last-child{text-align:right}
+
+/* Onglets */
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--binder);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tabs a{flex:1;max-width:190px;display:grid;justify-items:center;gap:1px;padding:7px 4px 5px;border-radius:12px;color:#C9CCF2;text-decoration:none;font:500 .88rem var(--display)}
+.tabs a[aria-current=page]{background:var(--binder2);color:#fff}
+.tabs a[aria-current=page] svg{color:var(--sticker)}
+
+/* Fiche */
+dialog{border:0;padding:0;background:var(--surface);color:var(--ink);width:min(100%,520px);max-width:100%;max-height:92dvh;margin:auto auto 0;border-radius:20px 20px 0 0;overflow:auto}
+@media (min-width:600px){dialog{margin:auto;border-radius:20px}}
+dialog::backdrop{background:rgba(26,29,74,.55)}
+.sheet{padding:16px 18px calc(20px + env(safe-area-inset-bottom));display:grid;gap:14px}
+.sheet{grid-template-columns:minmax(0,1fr)}
+.sheet header{display:flex;align-items:flex-start;gap:10px}
+.sheet header h2{font:600 1.3rem/1.15 var(--display);flex:1}
+.sheet header p{color:var(--ink2);font-size:.92rem}
+.x{border:0;background:var(--pocket);width:44px;height:44px;border-radius:12px;font-size:1.3rem;line-height:1;flex:none}
+.hero{display:grid;grid-template-columns:42% 1fr;gap:16px;align-items:center}
+.hero img,.hero .noimg{width:100%;border-radius:8px;aspect-ratio:245/337;object-fit:cover;background:var(--pocket)}
+.hero .sticker{font-size:1.7rem}
+.hero .side{display:grid;gap:10px;justify-items:start}
+.hero .side p{font-size:.92rem;color:var(--ink2);line-height:1.3}
+.lbl{font-weight:600;font-size:.95rem;margin-bottom:6px;display:block}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:50px;height:50px;border:0;border-radius:13px;background:var(--pocket);font:600 1.5rem var(--display)}
+.stepper output{min-width:56px;text-align:center;font:600 1.5rem var(--display)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two .field{width:100%}
+.spark{width:100%;height:56px;display:block}
+.toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:20;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="wrap">
+    <h1 id="title">Mon classeur</h1>
+    <button class="chip" id="sync" data-act="settings" style="border:0;color:inherit;min-height:32px">Cet appareil</button>
+    <button class="iconbtn" data-act="settings" aria-label="Réglages">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.3"/><circle cx="8" cy="17" r="2.3"/></svg>
+    </button>
+  </div>
+  <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
+</header>
+
+<main class="wrap">
+  <!-- Classeur -->
+  <section id="v-classeur">
+    <div class="summary">
+      <span class="sticker" id="total">0,00 $</span>
+      <p id="count"></p>
+    </div>
+    <div class="progress" id="prog" hidden><b></b></div>
+    <div class="bar" id="cbar">
+      <input class="field" id="filter" type="search" placeholder="Chercher une carte" aria-label="Chercher dans mon classeur">
+      <select class="field" id="sort" aria-label="Trier">
+        <option value="value">Les plus chères</option>
+        <option value="recent">Les plus récentes</option>
+        <option value="name">Par nom</option>
+        <option value="set">Par extension</option>
+      </select>
+    </div>
+    <div id="binder"></div>
+  </section>
+
+  <!-- Ajouter -->
+  <section id="v-ajouter" hidden>
+    <div class="seg" style="margin-top:18px">
+      <button data-act="mode" data-mode="name" aria-pressed="true">Par nom</button>
+      <button data-act="mode" data-mode="set" aria-pressed="false">Par extension</button>
+    </div>
+    <div id="byname">
+      <div class="bar">
+        <input class="field" id="q" type="search" placeholder="Nom de la carte" aria-label="Nom de la carte" autocomplete="off">
+        <input class="field num" id="qn" inputmode="numeric" placeholder="N°" aria-label="Numéro de la carte">
+      </div>
+      <div id="results"><p class="hint">Écris le nom inscrit en haut de la carte, en français ou en anglais. Le numéro, en bas de la carte, aide à trouver la bonne.</p></div>
+    </div>
+    <div id="byset" hidden></div>
+  </section>
+
+  <!-- Valeur -->
+  <section id="v-valeur" hidden></section>
+</main>
+
+<nav class="tabs" aria-label="Sections">
+  <a href="#classeur" data-tab="classeur"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="3" width="15" height="18" rx="2.5"/><path d="M9 3v18" /><path d="M3 8h4M3 16h4" stroke-linecap="round"/></svg>Classeur</a>
+  <a href="#ajouter" data-tab="ajouter"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Ajouter</a>
+  <a href="#valeur" data-tab="valeur"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 15l5-5 4 3 7-8"/></svg>Valeur</a>
+</nav>
+
+<dialog id="sheet"><div class="sheet" id="sheetBody"></div></dialog>
+
+<script src="firebase-config.js"></script>
+<script>
+'use strict';
+/* ====== Données ======
+   state  : la collection (synchronisée entre appareils si le serveur est là)
+   local  : réglages propres à cet appareil
+   Une entrée = une carte + sa langue + sa version (normale, holo, reverse…). */
+const API = 'https://api.tcgdex.net/v2';
+const LS = 'classeur.v1', LSL = 'classeur.local.v1', LSS = 'classeur.sets.v1';
+const DAY = 864e5;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = new Intl.NumberFormat('fr-CA', {style:'currency', currency:'CAD'});
+const fmt = v => v == null ? 'Prix inconnu' : money.format(v);
+const r2 = v => Math.round(v * 100) / 100;
+const ymd = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const dShort = s => new Date(s + 'T12:00:00').toLocaleDateString('fr-CA', {day:'numeric', month:'short'});
+const VARIANTS = {normal:'Normale', holo:'Holo', reverse:'Reverse', firstEdition:'1re édition'};
+const CONDS = {'':'Non précisé', NM:'Comme neuve', LP:'Bon état', MP:'Jouée', HP:'Abîmée'};
+
+function load(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? {...d, ...v} : d }catch{ return d } }
+let state = load(LS, {v:1, meta:{owner:'', u:0}, items:{}, totals:{}});
+let local = load(LSL, {src:'auto', lang:'fr', sort:'value', fx:{usd:1.4441, eur:1.5303, date:'2026-12-30', got:''}});
+const saveLocal = () => { try{ localStorage.setItem(LSL, JSON.stringify(local)) }catch{} };
+function saveState(){ try{ localStorage.setItem(LS, JSON.stringify(state)) }catch{ toast("L'appareil manque d'espace : exporte une sauvegarde dans les réglages.") } }
+
+const live = () => Object.values(state.items).filter(i => i && !i.del && i.qty > 0);
+const val = i => i.p && i.p.cad != null ? i.p.cad * i.qty : 0;
+const totalValue = () => r2(live().reduce((s, i) => s + val(i), 0));
+const ownedQty = cardId => live().reduce((s, i) => s + (i.cardId === cardId ? i.qty : 0), 0);
+
+function recordTotal(){
+  const t = totalValue(), d = ymd(), cur = state.totals[d];
+  if (!cur || cur[0] !== t) state.totals[d] = [t, Date.now()];
+}
+/* Après tout changement fait par l'utilisateur */
+function touch(){ recordTotal(); saveState(); render(); queueSync(); }
+
+/* ====== Prix ====== */
+function pickPrice(pricing, it){
+  const tcg = () => {
+    const t = pricing && pricing.tcgplayer; if (!t) return null;
+    const keys = {normal:['normal','unlimited'], reverse:['reverse-holofoil','reverse'], holo:['holofoil','unlimited-holofoil'],
+                  firstEdition:['1st-edition-holofoil','1st-edition','1st-edition-normal']}[it.variant] || [];
+    let o = null;
+    for (const k of keys) if (t[k] && typeof t[k] === 'object'){ o = t[k]; break }
+    if (!o) for (const k in t) if (t[k] && typeof t[k] === 'object' && ('marketPrice' in t[k] || 'midPrice' in t[k])){ o = t[k]; break }
+    const v = o && (o.marketPrice || o.midPrice || o.lowPrice);
+    return v > 0 ? {raw:v, unit:'USD', src:'TCGplayer'} : null;
+  };
+  const cm = () => {
+    const c = pricing && pricing.cardmarket; if (!c) return null;
+    const foil = it.variant === 'reverse' || ((it.variant === 'holo' || it.variant === 'firstEdition') && it.variants && it.variants.normal);
+    const get = s => { for (const k of ['trend','avg7','avg30','avg']){ const v = c[k + s]; if (v > 0) return v } return null };
+    const s = foil && get('-holo') != null ? '-holo' : (get('') != null ? '' : '-holo');
+    const v = get(s); if (v == null) return null;
+    return {raw:v, unit:'EUR', src:'Cardmarket'};
+  };
+  const order = local.src === 'tcg' ? [tcg, cm] : local.src === 'cm' ? [cm, tcg] : it.lang === 'fr' ? [cm, tcg] : [tcg, cm];
+  const p = order[0]() || order[1]();
+  if (!p) return null;
+  p.cad = r2(p.raw * (p.unit === 'USD' ? local.fx.usd : local.fx.eur));
+  /* tendance du marché : moyenne 7 jours contre moyenne 30 jours (Cardmarket) */
+  const c = pricing.cardmarket;
+  if (c){ const s = c['avg30-holo'] > 0 && it.variant !== 'normal' && !(c.avg30 > 0) ? '-holo' : '';
+          if (c['avg7'+s] > 0 && c['avg30'+s] > 0) p.tr = Math.round((c['avg7'+s] / c['avg30'+s] - 1) * 1000) / 1000 }
+  return p;
+}
+function applyPrice(it, pricing){
+  const p = pickPrice(pricing, it), now = Date.now();
+  it.p = p ? {at:now, cad:p.cad, raw:p.raw, unit:p.unit, src:p.src, tr:p.tr ?? null} : {at:now, cad:null};
+  if (p){
+    const h = it.h || (it.h = {}), d = ymd(), ks = Object.keys(h).sort().filter(k => k !== d);
+    const a = ks[ks.length-1], b = ks[ks.length-2];
+    if (a && b && h[a] === p.cad && h[b] === p.cad) delete h[a];   /* on ne garde que les changements */
+    h[d] = p.cad;
+  }
+}
+async function updateFx(){
+  if (local.fx.got === ymd()) return;
+  try{
+    const j = await (await fetch('https://api.frankfurter.dev/v1/latest?base=CAD&symbols=USD,EUR')).json();
+    if (j.rates && j.rates.USD > 0 && j.rates.EUR > 0){
+      local.fx = {usd:1/j.rates.USD, eur:1/j.rates.EUR, date:j.date || ymd(), got:ymd()}; saveLocal();
+    }
+  }catch{}
+}
+const cardCache = new Map();
+async function getCard(lang, id, fresh){
+  const k = lang + '/' + id;
+  if (!fresh && cardCache.has(k)) return cardCache.get(k);
+  const r = await fetch(`${API}/${lang}/cards/${encodeURIComponent(id)}`);
+  const j = r.ok ? await r.json() : null;
+  cardCache.set(k, j && j.id ? j : null);
+  return cardCache.get(k);
+}
+async function pool(list, n, fn){
+  let i = 0; await Promise.all(Array.from({length:Math.min(n, list.length)}, async () => { while (i < list.length) await fn(list[i++]) }));
+}
+let refreshing = false;
+async function refreshPrices(manual){
+  const items = live(); if (refreshing || !items.length) return;
+  refreshing = true; await updateFx();
+  const ids = [...new Set(items.map(i => i.cardId))]; let done = 0, ok = 0;
+  const bar = $('#prog'); bar.hidden = false;
+  await pool(ids, 6, async id => {
+    try{
+      const c = await getCard('en', id, true) || await getCard('fr', id, true);
+      if (c){ ok++; for (const it of Object.values(state.items)) if (it.cardId === id && !it.del) applyPrice(it, c.pricing) }
+    }catch{}
+    bar.firstElementChild.style.width = (++done / ids.length * 100) + '%';
+  });
+  bar.hidden = true; bar.firstElementChild.style.width = 0; refreshing = false;
+  if (ok){ local.ref = Date.now(); saveLocal(); touch(); if (manual) toast('Prix mis à jour') }
+  else if (manual) toast('Impossible de joindre la base de cartes. Vérifie la connexion Internet.');
+}
+function autoRefresh(){
+  const now = Date.now();
+  if (now - (local.ref || 0) > 20 * 36e5 && live().some(i => now - ((i.p && i.p.at) || 0) > 20 * 36e5)) refreshPrices(false);
+}
+
+/* ====== Synchronisation (si la page est servie par server.py) ====== */
+const stable = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, key) => (o[key] = x[key], o), {}) : x);
+/* Historique : chaque jour pendant 60 jours, puis un point par semaine (limite Firestore : 1 Mo). */
+function thin(h){
+  const lim = ymd(new Date(Date.now() - 60 * DAY)), out = {}, week = {};
+  for (const d of Object.keys(h).sort()) if (d >= lim) out[d] = h[d]; else week[Math.floor(Date.parse(d) / (7 * DAY))] = d;
+  for (const d of Object.values(week)) out[d] = h[d];
+  return out;
+}
+function mergeItem(x, y){
+  if (!x) return y; if (!y) return x;
+  const w = (y.u || 0) > (x.u || 0) ? y : x, l = w === x ? y : x;
+  if (w.del) return w;
+  const out = {...w};
+  const newerP = ((l.p && l.p.at) || 0) > ((w.p && w.p.at) || 0) ? l : w, olderP = newerP === w ? l : w;
+  if (newerP.p) out.p = newerP.p;
+  out.h = thin({...(olderP.h || {}), ...(newerP.h || {})});
+  return out;
+}
+function merge(a, b){
+  if (!b || typeof b !== 'object') return a;
+  const out = {v:1, meta:((b.meta && b.meta.u) || 0) > ((a.meta && a.meta.u) || 0) ? b.meta : a.meta, items:{}, totals:{}};
+  for (const id of new Set([...Object.keys(a.items || {}), ...Object.keys(b.items || {})])) out.items[id] = mergeItem((a.items || {})[id], (b.items || {})[id]);
+  for (const d of new Set([...Object.keys(a.totals || {}), ...Object.keys(b.totals || {})])){
+    const x = (a.totals || {})[d], y = (b.totals || {})[d]; out.totals[d] = !x ? y : !y ? x : (y[1] > x[1] ? y : x);
+  }
+  return out;
+}
+let syncOn = null, syncErr = false, syncBusy = false, syncTimer = 0;
+async function sync(){
+  if (cloudAvailable()) return cloudSync();
+  if (location.protocol === 'file:' || syncOn === false || syncBusy) return;
+  syncBusy = true;
+  try{
+    for (let n = 0; n < 4; n++){
+      const r = await fetch('api/state', {cache:'no-store'});
+      if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) throw new Error('absent');
+      const j = await r.json(); if (typeof j.rev !== 'number') throw new Error('absent');
+      syncOn = true;
+      const merged = merge(state, j.state), sm = stable(merged);
+      if (sm !== stable(state)){ state = merged; saveState(); render() }
+      if (j.state && sm === stable(j.state)) break;
+      const p = await fetch('api/state', {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({rev:j.rev, state:merged})});
+      if (p.ok) break;
+      if (p.status !== 409) throw new Error('écriture');
+    }
+    syncErr = false;
+  }catch{ if (syncOn === null) syncOn = false; else syncErr = true }
+  syncBusy = false; renderSync();
+}
+/* ====== Synchronisation Firebase, comme dans Spot ======
+   Une sauvegarde par famille, dans familles/<code>-classeur. Spot (même adresse
+   github.io) range son code famille dans ce navigateur : on le reprend s'il existe. */
+const FAM = 'classeur.famille';
+let cloudRef = null, cloudDb = null, cloudSeen = null, cloudReady = false, cloudBusy = false, cloudFirst = null;
+const cloudAvailable = () => typeof FIREBASE_CONFIG !== 'undefined' && !!FIREBASE_CONFIG;
+function famCode(){ try{ return localStorage.getItem(FAM) || localStorage.getItem('spot-famille') || '' }catch{ return '' } }
+const addScript = src => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s) });
+function cloudStart(){
+  return cloudFirst || (cloudFirst = (async () => {
+    const V = 'https://www.gstatic.com/firebasejs/10.14.1/';
+    if (!window.firebase) await addScript(V + 'firebase-app-compat.js');
+    if (!firebase.firestore) await addScript(V + 'firebase-firestore-compat.js');
+    if (!cloudDb){ firebase.initializeApp(FIREBASE_CONFIG); cloudDb = firebase.firestore() }
+    cloudRef = cloudDb.collection('familles').doc(famCode() + '-classeur');
+    await new Promise(done => {
+      setTimeout(done, 8000);
+      cloudRef.onSnapshot(doc => {
+        if (!doc.exists && doc.metadata.fromCache) return;
+        if (doc.exists) try{ cloudTake(JSON.parse(doc.data().etat)) }catch{}
+        cloudReady = true; syncOn = true; syncErr = false; renderSync(); done();
+      }, () => { syncOn = true; syncErr = true; cloudReady = false; cloudFirst = null; renderSync(); done() });
+    });
+  })().catch(() => { cloudFirst = null; syncOn = true; syncErr = true; renderSync() }));
+}
+function cloudTake(remote){
+  cloudSeen = stable(remote);
+  const m = merge(state, remote);
+  if (stable(m) !== stable(state)){ state = m; saveState(); render() }
+}
+async function cloudSync(){
+  if (!famCode()){ syncOn = null; renderSync(); return }
+  await cloudStart();
+  if (!cloudReady || cloudBusy || !Object.keys(state.items).length || stable(state) === cloudSeen) return;
+  cloudBusy = true;
+  try{
+    /* La transaction relit la version du serveur : deux appareils ne s'écrasent jamais. */
+    const m = await cloudDb.runTransaction(async tx => {
+      const d = await tx.get(cloudRef), r = d.exists ? JSON.parse(d.data().etat) : null, m = merge(state, r);
+      if (!r || stable(m) !== stable(r)) tx.set(cloudRef, {etat:JSON.stringify(m), maj:Date.now()});
+      return m;
+    });
+    cloudTake(m); syncErr = false;
+  }catch{ syncErr = true }
+  cloudBusy = false; renderSync();
+}
+function queueSync(){ clearTimeout(syncTimer); syncTimer = setTimeout(sync, 1200) }
+function renderSync(){
+  const el = $('#sync');
+  el.className = 'chip' + (syncOn ? (syncErr ? ' err' : ' on') : '');
+  el.textContent = syncOn ? (syncErr ? 'Hors ligne' : 'Synchronisé') : cloudAvailable() ? 'Code famille' : 'Cet appareil';
+}
+
+/* ====== Rendu ====== */
+function imgTag(base, name, q = 'low'){
+  return base ? `<img loading="lazy" src="${esc(base)}/${q}.webp" alt="${esc(name)}" onerror="noImg(this)">` : `<span class="noimg">${esc(name)}</span>`;
+}
+window.noImg = el => { const s = document.createElement('span'); s.className = 'noimg'; s.textContent = el.alt; el.replaceWith(s) };
+const priceTag = i => i.p && i.p.cad != null ? `<span class="sticker">${esc(money.format(i.p.cad))}</span>` : '';
+
+function renderHeader(){
+  const o = (state.meta && state.meta.owner || '').trim();
+  const t = o ? 'Le classeur ' + (/^[aeiouyhàâäéèêëîïôöùûü]/i.test(o) ? "d'" : 'de ') + o : 'Mon classeur';
+  $('#title').textContent = t; document.title = t;
+  const items = live(), n = items.reduce((s, i) => s + i.qty, 0);
+  $('#total').textContent = money.format(totalValue());
+  $('#count').textContent = n === 0 ? '' : (n === 1 ? '1 carte' : n + ' cartes') + ' dans le classeur';
+  renderSync();
+}
+function renderBinder(){
+  const box = $('#binder'), all = live();
+  $('#cbar').hidden = all.length < 4;
+  if (!all.length){
+    box.innerHTML = `<div class="empty"><h2>Le classeur est vide</h2><p class="hint">Ajoute une première carte pour voir sa valeur.</p><a class="btn" href="#ajouter">Ajouter une carte</a></div>`;
+    return;
+  }
+  const f = $('#filter').value.trim().toLowerCase();
+  let items = f ? all.filter(i => (i.name + ' ' + i.setName + ' ' + i.num).toLowerCase().includes(f)) : all;
+  const by = {
+    value:(a, b) => val(b) - val(a) || a.name.localeCompare(b.name, 'fr'),
+    recent:(a, b) => (b.added || 0) - (a.added || 0),
+    name:(a, b) => a.name.localeCompare(b.name, 'fr'),
+    set:(a, b) => a.setName.localeCompare(b.setName, 'fr') || (parseInt(a.num) || 0) - (parseInt(b.num) || 0)
+  }[local.sort] || (() => 0);
+  items = items.sort(by);
+  if (!items.length){ box.innerHTML = `<p class="hint">Aucune carte ne correspond à « ${esc(f)} ».</p>`; return }
+  let html = '<div class="pages">';
+  for (let p = 0; p * 9 < items.length; p++){
+    const chunk = items.slice(p * 9, p * 9 + 9);
+    html += `<div class="page"><h3>Page ${p + 1}</h3><div class="grid">` +
+      chunk.map(i => `<button class="pocket" data-act="item" data-id="${esc(i.id)}" aria-label="${esc(i.name)}, ${esc(fmt(i.p && i.p.cad))}">${i.qty > 1 ? `<span class="qty">×${i.qty}</span>` : ''}${imgTag(i.img, i.name)}${priceTag(i)}</button>`).join('') +
+      (chunk.length < 9 && !f ? `<a class="pocket blank" href="#ajouter" aria-label="Ajouter une carte">+</a>` : '') +
+      `</div></div>`;
+  }
+  box.innerHTML = html + '</div>';
+}
+
+/* --- Ajouter : recherche par nom --- */
+let sets = null, setIdx = new Map(), pocketSets = new Set(), searchSeq = 0, lastResults = [];
+const setOf = id => id.slice(0, id.lastIndexOf('-'));
+let setsP = null;
+function loadSets(){
+  return setsP || (setsP = (async () => {
+    const c = load(LSS, {at:0, sets:null});
+    let list = c.sets && Date.now() - c.at < DAY ? c.sets : null;
+    if (!list){
+      const get = async u => { const r = await fetch(API + u); return r.ok ? r.json() : null };
+      const [en, fr, tp] = await Promise.all([get('/en/sets'), get('/fr/sets').catch(() => null), get('/en/series/tcgp').catch(() => null)]);
+      if (!en) throw new Error('réseau');
+      const frMap = new Map((fr || []).map(s => [s.id, s])), digital = new Set(((tp && tp.sets) || []).map(s => s.id));
+      list = en.map((s, i) => { const f = frMap.get(s.id); return {id:s.id, name:(f && f.name) || s.name, en:s.name, logo:(f && f.logo) || s.logo || '', n:(s.cardCount && s.cardCount.total) || 0, i, x:digital.has(s.id)} });
+      try{ localStorage.setItem(LSS, JSON.stringify({at:Date.now(), sets:list})) }catch{}
+    }
+    setIdx = new Map(list.map(s => [s.id, s])); pocketSets = new Set(list.filter(s => s.x).map(s => s.id));
+    return sets = list;
+  })().catch(e => { setsP = null; throw e }));
+}
+function resultTile(c){
+  const own = ownedQty(c.id), s = setIdx.get(setOf(c.id));
+  return `<button class="pocket cap${own ? ' own' : ''}" data-act="add" data-id="${esc(c.id)}">${own ? `<span class="qty">×${own}</span>` : ''}${imgTag(c.img, c.name)}<small><b>${esc(c.name)}</b><span>n° ${esc(c.num)}</span>${s && lastMode === 'name' ? `<span>${esc(s.name)}</span>` : ''}</small></button>`;
+}
+let lastMode = 'name';
+/* Toute la liste des cartes (français et anglais) est chargée une fois, puis la
+   recherche se fait sur l'appareil : instantanée, et sans tenir compte des accents. */
+const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+let index = null, indexP = null;
+function loadIndex(){
+  return indexP || (indexP = (async () => {
+    await loadSets();
+    const [fr, en] = await Promise.all(['fr', 'en'].map(l => fetch(`${API}/${l}/cards`).then(r => r.ok ? r.json() : null).catch(() => null)));
+    if (!fr && !en) throw new Error('réseau');
+    const map = new Map();
+    for (const c of (en || [])) map.set(c.id, {id:c.id, num:String(c.localId), name:c.name, img:c.image || '', k:norm(c.name)});
+    for (const c of (fr || [])){ const e = map.get(c.id); map.set(c.id, {id:c.id, num:String(c.localId), name:c.name, img:c.image || (e && e.img) || '', k:norm(c.name) + (e ? '|' + e.k : '')}) }
+    index = [...map.values()].filter(c => !pocketSets.has(setOf(c.id)));
+    return index;
+  })().catch(e => { indexP = null; throw e }));
+}
+async function search(){
+  const q = norm($('#q').value.trim()), num = $('#qn').value.trim(), box = $('#results'), seq = ++searchSeq;
+  if (q.length < 2){ lastResults = []; box.innerHTML = `<p class="hint">Écris le nom inscrit en haut de la carte, en français ou en anglais. Le numéro, en bas de la carte, aide à trouver la bonne.</p>`; return }
+  if (!index) box.innerHTML = '<p class="hint">Chargement de la liste des cartes…</p>';
+  try{
+    await loadIndex(); if (seq !== searchSeq) return;
+    const words = q.split(/[\s-]+/).filter(Boolean);
+    let list = index.filter(c => words.every(w => c.k.includes(w)));
+    if (num){ const n = parseInt(num, 10); list = list.filter(c => parseInt(c.num, 10) === n || c.num.toLowerCase() === num.toLowerCase()) }
+    list.sort((a, b) => ((setIdx.get(setOf(b.id)) || {i:-1}).i - (setIdx.get(setOf(a.id)) || {i:-1}).i) || (parseInt(a.num) || 0) - (parseInt(b.num) || 0));
+    lastResults = list.slice(0, 90); lastMode = 'name';
+    renderResults(list.length);
+  }catch{ if (seq === searchSeq) box.innerHTML = `<p class="hint">Impossible de joindre la base de cartes. Vérifie la connexion Internet, puis réessaie.</p>` }
+}
+function renderResults(total){
+  const box = $('#results'); if (!lastResults.length && $('#q').value.trim().length < 2) return;
+  if (!lastResults.length){ box.innerHTML = `<p class="hint">Aucune carte trouvée. Essaie une partie du nom seulement, ou cherche par extension.</p>`; return }
+  box.innerHTML = `<div class="grid free">${lastResults.map(resultTile).join('')}</div>` +
+    (total > lastResults.length ? `<p class="hint">${total} cartes trouvées, les ${lastResults.length} plus récentes sont affichées. Ajoute le numéro pour préciser.</p>` : '');
+}
+
+/* --- Ajouter : par extension --- */
+let openSet = null, setCards = [];
+async function renderSets(){
+  const box = $('#byset');
+  if (openSet) return renderSetCards();
+  if (!sets){ box.innerHTML = '<p class="hint">Chargement des extensions…</p>';
+    try{ await loadSets() }catch{ box.innerHTML = `<p class="hint">Impossible de joindre la base de cartes. Vérifie la connexion Internet.</p>`; return } }
+  const have = new Map(); for (const i of live()){ const s = have.get(i.setId) || have.set(i.setId, new Set()).get(i.setId); s.add(i.cardId) }
+  const f = (box.querySelector('#sf') || {}).value || '';
+  if (!box.querySelector('#sf')) box.innerHTML = `<div class="bar"><input class="field" id="sf" type="search" placeholder="Nom de l'extension" aria-label="Nom de l'extension"></div><div id="setlist"></div>`;
+  const ff = f.trim().toLowerCase();
+  const list = sets.filter(s => !s.x && (!ff || (s.name + ' ' + s.en).toLowerCase().includes(ff))).reverse();
+  $('#setlist').innerHTML = list.map(s => { const h = have.get(s.id);
+    return `<button class="setrow" data-act="set" data-id="${esc(s.id)}">${s.logo ? `<img loading="lazy" src="${esc(s.logo)}.webp" alt="" onerror="this.style.visibility='hidden'">` : '<span class="ph"></span>'}<b>${esc(s.name)}</b><span>${h ? h.size + ' sur ' + s.n : s.n + ' cartes'}</span></button>` }).join('')
+    || '<p class="hint">Aucune extension trouvée.</p>';
+}
+async function showSet(id){
+  openSet = setIdx.get(id); setCards = []; const box = $('#byset');
+  box.innerHTML = `<button class="back" data-act="sets">‹ Toutes les extensions</button><p class="hint">Chargement…</p>`;
+  try{
+    const [fr, en] = await Promise.all(['fr', 'en'].map(l => fetch(`${API}/${l}/sets/${encodeURIComponent(id)}`).then(r => r.ok ? r.json() : null).catch(() => null)));
+    if (!fr && !en) throw new Error('réseau');
+    const map = new Map();
+    for (const c of ((en && en.cards) || [])) map.set(c.id, {id:c.id, num:c.localId, name:c.name, img:c.image || ''});
+    for (const c of ((fr && fr.cards) || [])){ const e = map.get(c.id); map.set(c.id, {id:c.id, num:c.localId, name:c.name, img:c.image || (e && e.img) || ''}) }
+    setCards = [...map.values()]; lastMode = 'set'; renderSetCards();
+  }catch{ box.innerHTML = `<button class="back" data-act="sets">‹ Toutes les extensions</button><p class="hint">Impossible de charger cette extension. Vérifie la connexion Internet.</p>` }
+}
+function renderSetCards(){
+  if (!openSet) return;
+  const own = new Set(live().filter(i => i.setId === openSet.id).map(i => i.cardId)).size;
+  $('#byset').innerHTML = `<button class="back" data-act="sets">‹ Toutes les extensions</button>
+    <h2 style="font:600 1.3rem var(--display)">${esc(openSet.name)}</h2>
+    <p class="hint">${own} sur ${setCards.length} dans le classeur. Touche une carte pour l'ajouter.</p>
+    <div class="grid free">${setCards.map(resultTile).join('')}</div>`;
+}
+
+/* --- Valeur --- */
+function histDelta(i, days = 7){
+  const h = i.h || {}, ks = Object.keys(h).sort(), lim = ymd(new Date(Date.now() - days * DAY));
+  const past = ks.filter(k => k <= lim).pop();
+  if (past && h[past] > 0 && i.p && i.p.cad != null) return i.p.cad / h[past] - 1;
+  return i.p && i.p.tr != null ? i.p.tr : null;
+}
+const pct = v => (v > 0 ? '+' : '') + Math.round(v * 100) + ' %';
+function row(i, right){
+  return `<button class="row" data-act="item" data-id="${esc(i.id)}">${imgTag(i.img, i.name)}<div>${esc(i.name)}<small>${esc(i.setName)}${i.qty > 1 ? ', ×' + i.qty : ''}</small></div><strong>${right}</strong></button>`;
+}
+function renderValue(){
+  const box = $('#v-valeur'), items = live();
+  if (!items.length){ box.innerHTML = `<div class="empty"><h2>Rien à compter pour l'instant</h2><p class="hint">La valeur apparaît dès la première carte ajoutée.</p><a class="btn" href="#ajouter">Ajouter une carte</a></div>`; return }
+  const tot = totalValue(), pts = Object.entries(state.totals).map(([d, v]) => ({d, v:v[0]})).sort((a, b) => a.d < b.d ? -1 : 1);
+  const lim = ymd(new Date(Date.now() - 7 * DAY)), past = pts.filter(p => p.d <= lim).pop();
+  let delta = '';
+  if (past){ const d = r2(tot - past.v); delta = `<p class="delta ${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲' : '▼'} ${esc(money.format(Math.abs(d)))} ${d >= 0 ? 'de plus' : 'de moins'} qu'il y a une semaine</p>` }
+  const paid = items.filter(i => i.paid > 0), paidSum = paid.reduce((s, i) => s + i.paid * i.qty, 0), paidVal = paid.reduce((s, i) => s + val(i), 0);
+  const top = [...items].sort((a, b) => ((b.p && b.p.cad) || 0) - ((a.p && a.p.cad) || 0)).slice(0, 5);
+  const mv = items.map(i => ({i, d:histDelta(i)})).filter(x => x.d != null && Math.abs(x.d) >= .03 && x.i.p.cad >= .25).sort((a, b) => b.d - a.d);
+  const ups = mv.filter(x => x.d > 0).slice(0, 3), downs = mv.filter(x => x.d < 0).slice(-3).reverse();
+  const bySet = new Map(); for (const i of items) bySet.set(i.setName, (bySet.get(i.setName) || 0) + val(i));
+  let groups = [...bySet].sort((a, b) => b[1] - a[1]); if (groups.length > 8){ const rest = groups.slice(7).reduce((s, g) => s + g[1], 0); groups = [...groups.slice(0, 7), ['Autres extensions', rest]] }
+  const gmax = Math.max(...groups.map(g => g[1]), .01), noPrice = items.filter(i => !i.p || i.p.cad == null).length;
+  const mover = x => row(x.i, `<span class="delta ${x.d > 0 ? 'up' : 'down'}">${x.d > 0 ? '▲' : '▼'} ${esc(pct(x.d))}</span>`);
+  box.innerHTML = `
+    <div class="summary"><span class="sticker">${esc(money.format(tot))}</span><div>${delta}<p>${items.reduce((s, i) => s + i.qty, 0)} cartes, ${new Set(items.map(i => i.cardId)).size} différentes</p></div></div>
+    <div class="block"><h2>La valeur du classeur au fil des jours</h2><div class="chart" id="chart"></div>
+      ${pts.length > 1 ? `<details><summary>Voir les chiffres</summary><table><tr><th>Jour</th><th>Valeur</th></tr>${pts.slice(-30).reverse().map(p => `<tr><td>${esc(dShort(p.d))}</td><td>${esc(money.format(p.v))}</td></tr>`).join('')}</table></details>` : ''}</div>
+    <div class="block"><h2>Les plus précieuses</h2>${top.map(i => row(i, esc(fmt(i.p && i.p.cad)))).join('')}</div>
+    ${ups.length || downs.length ? `<div class="block"><h2>Les prix qui bougent</h2>${ups.map(mover).join('')}${downs.map(mover).join('')}<p class="hint">Changement sur les dernières semaines.</p></div>` : ''}
+    <div class="block"><h2>Par extension</h2><div class="bars">${groups.map(g => `<span>${esc(g[0])}</span><i style="width:${Math.max(1, g[1] / gmax * 100)}%"></i><em>${esc(money.format(g[1]))}</em>`).join('')}</div></div>
+    ${paid.length ? `<div class="block"><h2>Payé et valeur</h2><p>${paid.length === 1 ? 'Une carte a' : paid.length + ' cartes ont'} un prix payé inscrit : ${esc(money.format(paidSum))} payés, ${esc(money.format(paidVal))} aujourd'hui.</p></div>` : ''}
+    <p class="hint">Prix du marché pour des cartes en bon état, convertis en dollars canadiens${noPrice ? `. ${noPrice === 1 ? 'Une carte est' : noPrice + ' cartes sont'} sans prix connu et ${noPrice === 1 ? 'compte' : 'comptent'} pour 0 $` : ''}.</p>
+    <button class="btn quiet wide" data-act="refresh">Mettre à jour les prix</button>`;
+  drawChart($('#chart'), pts);
+}
+function niceMax(v){ const p = Math.pow(10, Math.floor(Math.log10(v || 1))); for (const m of [1, 2, 5, 10]) if (m * p >= v) return m * p; return 10 * p }
+function drawChart(el, pts){
+  if (pts.length < 2){ el.innerHTML = `<p class="hint">La courbe se dessine à partir de demain : une mesure par jour d'utilisation.</p>`; return }
+  const W = Math.max(280, el.clientWidth), H = 210, m = {l:6, r:70, t:26, b:26};
+  const T = d => Date.parse(d + 'T12:00:00'), x0 = T(pts[0].d), x1 = T(pts[pts.length-1].d), max = niceMax(Math.max(...pts.map(p => p.v)));
+  const X = d => m.l + (T(d) - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => H - m.b - v / max * (H - m.t - m.b);
+  const last = pts[pts.length-1], path = pts.map((p, i) => (i ? 'L' : 'M') + X(p.d).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join(' ');
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Valeur du classeur, de ${esc(dShort(pts[0].d))} à ${esc(dShort(last.d))}">
+    ${[0, max / 2, max].map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E3E7F4"/><text x="${m.l}" y="${Y(v) - 4}">${esc(money.format(v))}</text>`).join('')}
+    <text x="${m.l}" y="${H - 6}">${esc(dShort(pts[0].d))}</text><text x="${W - m.r}" y="${H - 6}" text-anchor="end">${esc(dShort(last.d))}</text>
+    <path d="${path}" fill="none" stroke="#3B41C5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <line id="ch" y1="${m.t}" y2="${H - m.b}" stroke="#565B88" stroke-dasharray="3 3" visibility="hidden"/>
+    <circle id="cd" r="5" fill="#3B41C5" stroke="#fff" stroke-width="2" cx="${X(last.d)}" cy="${Y(last.v)}"/>
+    <text class="end" x="${X(last.d) + 9}" y="${Y(last.v) + 4}">${esc(money.format(last.v))}</text>
+  </svg><div class="tip" hidden></div>`;
+  const svg = el.firstElementChild, tip = el.lastElementChild, ch = $('#ch', svg), cd = $('#cd', svg);
+  const move = e => {
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W;
+    let best = pts[0]; for (const p of pts) if (Math.abs(X(p.d) - px) < Math.abs(X(best.d) - px)) best = p;
+    const bx = X(best.d); ch.setAttribute('x1', bx); ch.setAttribute('x2', bx); ch.setAttribute('visibility', 'visible');
+    cd.setAttribute('cx', bx); cd.setAttribute('cy', Y(best.v));
+    tip.hidden = false; tip.innerHTML = `<b>${esc(money.format(best.v))}</b>${esc(dShort(best.d))}`;
+    tip.style.left = Math.min(Math.max(bx / W * r.width, 50), r.width - 50) + 'px';
+  };
+  svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move);
+  svg.addEventListener('pointerleave', () => { tip.hidden = true; ch.setAttribute('visibility', 'hidden'); cd.setAttribute('cx', X(last.d)); cd.setAttribute('cy', Y(last.v)) });
+}
+
+/* ====== Fiches ====== */
+const dlg = $('#sheet'), body = $('#sheetBody');
+let sheetKind = '', draft = null, openItem = null, confirmDel = false;
+function openSheet(kind, html){ sheetKind = kind; body.innerHTML = html; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0 }
+function closeSheet(){ if (dlg.open) dlg.close() }
+dlg.addEventListener('click', e => { if (e.target === dlg) closeSheet() });
+dlg.addEventListener('close', () => { sheetKind = ''; draft = null; openItem = null; confirmDel = false });
+const head = (t, sub) => `<header><div style="flex:1;min-width:0"><h2>${esc(t)}</h2>${sub ? `<p>${sub}</p>` : ''}</div><button class="x" data-act="close" aria-label="Fermer">×</button></header>`;
+const segHtml = (act, opts, cur) => `<div class="seg">${opts.map(([v, l, dis]) => `<button data-act="${act}" data-v="${esc(v)}" aria-pressed="${v === cur}"${dis ? ' disabled' : ''}>${esc(l)}</button>`).join('')}</div>`;
+
+async function openAdd(cardId){
+  openSheet('add', head('Chargement…'));
+  try{
+    const [fr, en] = await Promise.all([getCard('fr', cardId).catch(() => null), getCard('en', cardId).catch(() => null)]);
+    if (!fr && !en) throw new Error('introuvable');
+    const any = en || fr, v = any.variants || {};
+    let avail = Object.keys(VARIANTS).filter(k => v[k]); if (!avail.length) avail = ['normal', 'holo', 'reverse'];
+    const lang = (local.lang === 'fr' ? fr : en) ? local.lang : (fr ? 'fr' : 'en');
+    draft = {cardId, fr, en, lang, avail, variant:avail[0], qty:1};
+    renderAdd();
+  }catch{ body.innerHTML = head('Carte introuvable') + `<p class="hint">Impossible de charger cette carte. Vérifie la connexion Internet.</p>` }
+}
+function renderAdd(){
+  const d = draft, c = d[d.lang], o = d[d.lang === 'fr' ? 'en' : 'fr'], set = c.set || {};
+  const p = pickPrice(c.pricing || (o && o.pricing), {variant:d.variant, lang:d.lang, variants:c.variants});
+  const own = ownedQty(d.cardId);
+  body.innerHTML = head(c.name, esc(set.name || '')) + `
+    <div class="hero">${imgTag(c.image || (o && o.image), c.name, 'high')}
+      <div class="side"><span class="sticker${p ? '' : ' none'}">${esc(p ? money.format(p.cad) : 'Prix inconnu')}</span>
+        <p>N° ${esc(c.localId)}${set.cardCount && set.cardCount.official ? ' sur ' + set.cardCount.official : ''}${c.rarity ? '<br>' + esc(c.rarity) : ''}</p>
+        ${own ? `<p><b>Déjà ${own} dans le classeur</b></p>` : ''}</div></div>
+    <div><span class="lbl">Langue de la carte</span>${segHtml('dlang', [['fr', 'Français', !d.fr], ['en', 'Anglais', !d.en]], d.lang)}</div>
+    ${d.avail.length > 1 ? `<div><span class="lbl">Version</span>${segHtml('dvar', d.avail.map(k => [k, VARIANTS[k]]), d.variant)}
+      <p class="hint" style="margin-bottom:0">Reverse : la carte brille partout sauf sur l'image. Holo : seule l'image brille.</p></div>` : ''}
+    <div><span class="lbl">Combien?</span><div class="stepper"><button data-act="dqty" data-v="-1" aria-label="Une de moins">−</button><output>${d.qty}</output><button data-act="dqty" data-v="1" aria-label="Une de plus">+</button></div></div>
+    <button class="btn wide" data-act="confirm-add">Ajouter au classeur</button>`;
+}
+function confirmAdd(){
+  const d = draft, c = d[d.lang], o = d[d.lang === 'fr' ? 'en' : 'fr'], now = Date.now();
+  const id = d.cardId + '|' + d.lang + '|' + d.variant, ex = state.items[id];
+  const it = ex && !ex.del ? {...ex, qty:ex.qty + d.qty} : {id, cardId:d.cardId, lang:d.lang, variant:d.variant, qty:d.qty, cond:'', paid:null, added:now, h:{}};
+  Object.assign(it, {name:c.name, setId:(c.set || {}).id || setOf(d.cardId), setName:(c.set || {}).name || '', num:c.localId, img:c.image || (o && o.image) || '', rarity:c.rarity || '', variants:c.variants || {}, u:now});
+  applyPrice(it, c.pricing || (o && o.pricing));
+  state.items[id] = it; local.lang = d.lang; saveLocal();
+  closeSheet(); touch(); toast(`${it.name} est dans le classeur`);
+}
+
+function showItem(id){ openItem = id; confirmDel = false; renderItem() }
+function renderItem(){
+  const i = state.items[openItem]; if (!i || i.del){ closeSheet(); return }
+  const p = i.p || {}, d = histDelta(i), hs = Object.entries(i.h || {}).sort((a, b) => a[0] < b[0] ? -1 : 1);
+  let spark = '';
+  if (hs.length > 1){
+    const vs = hs.map(h => h[1]), lo = Math.min(...vs), hi = Math.max(...vs), t0 = Date.parse(hs[0][0]), t1 = Date.parse(hs[hs.length-1][0]);
+    const pts = hs.map(([k, v]) => ((Date.parse(k) - t0) / (t1 - t0) * 296 + 2).toFixed(1) + ',' + (hi === lo ? 28 : 50 - (v - lo) / (hi - lo) * 44).toFixed(1)).join(' ');
+    spark = `<div><span class="lbl">Son prix depuis le ${esc(dShort(hs[0][0]))}</span><svg class="spark" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="Évolution du prix"><polyline points="${pts}" fill="none" stroke="#3B41C5" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
+      <p class="hint" style="margin:2px 0 0">Plus bas ${esc(money.format(lo))}, plus haut ${esc(money.format(hi))}</p></div>`;
+  }
+  openSheet('item', head(i.name, esc(i.setName) + ', n° ' + esc(i.num)) + `
+    <div class="hero">${imgTag(i.img, i.name, 'high')}
+      <div class="side"><span class="sticker${p.cad != null ? '' : ' none'}">${esc(fmt(p.cad))}</span>
+        ${d != null && Math.abs(d) >= .01 ? `<p class="delta ${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${esc(pct(d))} ces dernières semaines</p>` : ''}
+        <p>${esc(VARIANTS[i.variant] || '')}, ${i.lang === 'fr' ? 'en français' : 'en anglais'}${i.rarity ? '<br>' + esc(i.rarity) : ''}</p>
+        ${i.qty > 1 && p.cad != null ? `<p><b>${esc(money.format(val(i)))} pour les ${i.qty}</b></p>` : ''}
+        ${p.cad != null ? `<p>Source : ${esc(p.src)}, ${esc(String(p.raw).replace('.', ','))} ${p.unit === 'USD' ? '$ US' : '€'}<br>le ${esc(new Date(p.at).toLocaleDateString('fr-CA', {day:'numeric', month:'long'}))}</p>` : `<p>Aucun prix de marché pour cette version.</p>`}</div></div>
+    ${spark}
+    <div><span class="lbl">Combien?</span><div class="stepper"><button data-act="iqty" data-v="-1" aria-label="Une de moins"${i.qty <= 1 ? ' disabled' : ''}>−</button><output>${i.qty}</output><button data-act="iqty" data-v="1" aria-label="Une de plus">+</button></div></div>
+    <div class="two"><label><span class="lbl">État</span><select class="field" id="icond">${Object.entries(CONDS).map(([k, l]) => `<option value="${k}"${k === (i.cond || '') ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label><span class="lbl">Payé par carte ($)</span><input class="field" id="ipaid" inputmode="decimal" placeholder="Facultatif" value="${i.paid != null ? esc(String(i.paid).replace('.', ',')) : ''}"></label></div>
+    <button class="btn danger wide" data-act="remove">${confirmDel ? 'Oui, retirer cette carte' : 'Retirer du classeur'}</button>`);
+}
+function editItem(fn){ const i = state.items[openItem]; if (!i) return; fn(i); i.u = Date.now(); touch(); }
+
+function showSettings(){
+  const fx = local.fx;
+  openSheet('settings', head('Réglages') + `
+    <label><span class="lbl">À qui est ce classeur?</span><input class="field" id="owner" style="width:100%" value="${esc((state.meta && state.meta.owner) || '')}" placeholder="Prénom"></label>
+    <div><span class="lbl">D'où viennent les prix</span>${segHtml('src', [['auto', 'Automatique'], ['tcg', 'TCGplayer'], ['cm', 'Cardmarket']], local.src)}
+      <p class="hint" style="margin-bottom:0">Automatique : TCGplayer (marché nord-américain) pour les cartes en anglais, Cardmarket (marché européen) pour les cartes en français. Taux du ${esc(dShort(fx.date))} : 1 $ US = ${esc(fx.usd.toFixed(4).replace('.', ','))} $ CA, 1 € = ${esc(fx.eur.toFixed(4).replace('.', ','))} $ CA.</p></div>
+    <button class="btn quiet wide" data-act="refresh">Mettre à jour les prix</button>
+${cloudAvailable() ? `<div><label class="lbl" for="fam">Code famille</label><div class="bar" style="margin:0"><input class="field" id="fam" autocomplete="off" autocapitalize="none" value="${esc(famCode())}" placeholder="Le même que dans Spot"><button class="btn" data-act="fam">Connecter</button></div><p class="hint" style="margin-bottom:0">Le même code sur tous les appareils : tout le monde voit alors le même classeur. Au moins 12 caractères.</p></div>` : `<div><span class="lbl">Entre les appareils</span><p class="hint" style="margin-top:0">${syncOn ? "Le classeur est gardé sur le serveur de la maison : tous les appareils qui ouvrent cette adresse voient la même collection." : "Le classeur est gardé dans ce navigateur seulement. Pour le partager entre appareils, ouvre l'application à partir du petit serveur fourni (server.py)."}</p></div>`}
+    <div class="two"><button class="btn quiet" data-act="export">Exporter</button><button class="btn quiet" data-act="import">Importer</button></div>
+    <input type="file" id="file" accept="application/json,.json" hidden>
+    <p class="hint" style="margin:0">Exporter crée un fichier de sauvegarde. Importer ajoute le contenu d'une sauvegarde au classeur actuel.</p>
+    <p class="hint" style="margin:0">Données et images des cartes : TCGdex. Prix : Cardmarket et TCGplayer. Taux de change : Frankfurter (Banque centrale européenne).</p>`);
+}
+
+/* ====== Navigation et événements ====== */
+let view = 'classeur';
+function route(){
+  const h = location.hash.slice(1); view = ['classeur', 'ajouter', 'valeur'].includes(h) ? h : 'classeur';
+  for (const v of ['classeur', 'ajouter', 'valeur']) $('#v-' + v).hidden = v !== view;
+  document.querySelectorAll('.tabs a').forEach(a => a.dataset.tab === view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (view === 'ajouter') loadIndex().catch(() => {});
+  render(); window.scrollTo(0, 0);
+}
+function render(){
+  renderHeader();
+  if (view === 'classeur') renderBinder();
+  else if (view === 'valeur') renderValue();
+  else if (!$('#byset').hidden) renderSets();
+  else if (lastResults.length) renderResults(lastResults.length);
+  if (sheetKind === 'item') renderItem();
+}
+let toastT = 0;
+function toast(msg){
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+  (dlg.open ? dlg : document.body).appendChild(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2600);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, v = b.dataset.v;
+  if (a === 'close') closeSheet();
+  else if (a === 'settings') showSettings();
+  else if (a === 'item') showItem(b.dataset.id);
+  else if (a === 'add') openAdd(b.dataset.id);
+  else if (a === 'mode'){
+    const set = b.dataset.mode === 'set';
+    document.querySelectorAll('[data-act=mode]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('#byname').hidden = set; $('#byset').hidden = !set; if (set) renderSets(); else lastMode = 'name';
+  }
+  else if (a === 'set') showSet(b.dataset.id);
+  else if (a === 'sets'){ openSet = null; $('#byset').innerHTML = ''; renderSets() }
+  else if (a === 'dlang' && draft){ draft.lang = v; renderAdd() }
+  else if (a === 'dvar' && draft){ draft.variant = v; renderAdd() }
+  else if (a === 'dqty' && draft){ draft.qty = Math.max(1, Math.min(99, draft.qty + +v)); renderAdd() }
+  else if (a === 'confirm-add' && draft) confirmAdd();
+  else if (a === 'iqty') editItem(i => { i.qty = Math.max(1, Math.min(999, i.qty + +v)) });
+  else if (a === 'remove'){
+    if (!confirmDel){ confirmDel = true; renderItem(); return }
+    const i = state.items[openItem], name = i.name; state.items[openItem] = {id:i.id, cardId:i.cardId, setId:i.setId, del:true, qty:0, u:Date.now()};
+    closeSheet(); touch(); toast(`${name} est retirée du classeur`);
+  }
+  else if (a === 'src'){ local.src = v; saveLocal(); showSettings(); refreshPrices(true) }
+  else if (a === 'refresh'){ closeSheet(); if (location.hash !== '#classeur' && view !== 'valeur') location.hash = 'classeur'; refreshPrices(true) }
+  else if (a === 'export'){
+    const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 1)], {type:'application/json'}));
+    const l = document.createElement('a'); l.href = url; l.download = 'classeur-' + ymd() + '.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+  else if (a === 'import') $('#file').click();
+  else if (a === 'fam'){
+    const c = $('#fam').value.trim();
+    if (c.length < 12 || c.includes('/')){ toast('Il faut au moins 12 caractères, sans barre oblique.'); return }
+    try{ localStorage.setItem(FAM, c) }catch{}
+    location.reload();
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'sort'){ local.sort = t.value; saveLocal(); renderBinder() }
+  else if (t.id === 'icond') editItem(i => { i.cond = t.value });
+  else if (t.id === 'ipaid') editItem(i => { const n = parseFloat(t.value.replace(',', '.')); i.paid = n > 0 ? r2(n) : null });
+  else if (t.id === 'owner'){ state.meta = {owner:t.value.trim().slice(0, 30), u:Date.now()}; touch() }
+  else if (t.id === 'file' && t.files[0]){
+    t.files[0].text().then(txt => {
+      const j = JSON.parse(txt); if (!j || typeof j.items !== 'object') throw new Error('format');
+      state = merge(state, j); closeSheet(); touch(); toast('Sauvegarde importée');
+    }).catch(() => toast("Ce fichier n'est pas une sauvegarde du classeur."));
+  }
+});
+let qT = 0;
+document.addEventListener('input', e => {
+  const id = e.target.id;
+  if (id === 'filter') renderBinder();
+  else if (id === 'q' || id === 'qn'){ clearTimeout(qT); qT = setTimeout(search, 180) }
+  else if (id === 'sf') renderSets();
+});
+addEventListener('hashchange', route);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sync().then(autoRefresh) });
+setInterval(() => { if (!document.hidden) sync() }, 60000);
+let rsT = 0; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (view === 'valeur') renderValue() }, 200) });
+
+$('#sort').value = local.sort;
+route();
+/* Hébergement sans serveur : au premier passage, charge collection.json placé à côté de la page. */
+async function seed(){
+  if (location.protocol === 'file:' || Object.keys(state.items).length) return;
+  try{ const r = await fetch('collection.json', {cache:'no-store'}); if (!r.ok) return;
+    const j = await r.json(); if (j && j.items){ state = merge(state, j); saveState(); render(); queueSync() } }catch{}
+}
+loadSets().catch(() => {});
+sync().then(seed).then(autoRefresh);
+</script>
+</body>
+</html>
