@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mon classeur de cartes</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#5B2BA8">
+<meta name="theme-color" content="#D3202D">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Classeur">
@@ -16,13 +16,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* Classeur d'aventure : mauve et orange de la tuque du héros, contours épais, prix en jaune.
+/* Classeur d'aventure : rouge et blanc, contours épais, prix en jaune.
    Fredoka pour les titres et les chiffres, Lexend pour le texte
    (dessinée pour faciliter la lecture, utile pour un enfant qui apprend à lire). */
 :root{
-  --bg:#E4F4FD; --surface:#fff; --ink:#1A1D4A; --ink2:#565B88; --line:#CDD3EA;
-  --binder:#5B2BA8; --binder2:#43207F; --pocket:#E6E2F4; --orange:#FF8A2B; --line2:#241A4F; --sticker:#FFD23F; --sticker2:#D9A800;
-  --up:#0B7A53; --down:#B62A45; --series:#3B41C5;
+  --bg:#FFF4F4; --surface:#fff; --ink:#1A1D4A; --ink2:#5E5870; --line:#EBD3D6;
+  --binder:#D3202D; --binder2:#A31420; --pocket:#F3E6E8; --stripe:#fff; --line2:#241A4F; --sticker:#FFD23F; --sticker2:#D9A800;
+  --up:#0B7A53; --down:#B62A45; --series:#C21F2C;
   --display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
   --text:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
@@ -44,7 +44,7 @@ button{cursor:pointer}
 .rings{position:absolute;left:0;right:0;bottom:-7px;height:14px;display:flex;justify-content:center;gap:56px;pointer-events:none}
 .rings i{width:14px;height:14px;border-radius:50%;background:var(--bg);box-shadow:inset 0 2px 0 rgba(26,29,74,.25)}
 .chip{font-size:.8rem;display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:99px;background:var(--binder2);white-space:nowrap}
-.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:#9AA0D8}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:#FFC2C6}
 .chip.on::before{background:#5BE0A6}.chip.err::before{background:#FF8C9F}
 .iconbtn{background:var(--binder2);border:0;color:#fff;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
 .sticker{display:inline-block;background:var(--sticker);color:var(--ink);font:600 1rem/1 var(--display);padding:.32em .55em .36em;border-radius:5px 12px 6px 11px;box-shadow:0 2px 0 var(--sticker2);transform:rotate(-2deg);white-space:nowrap}
@@ -156,7 +156,7 @@ dialog::backdrop{background:rgba(26,29,74,.55)}
 .toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:20;max-width:90vw;text-align:center}
 
 /* Aventure : contours épais, décor et héros */
-.cover{border-bottom:4px solid var(--line2);box-shadow:inset 0 -8px 0 var(--orange),inset 0 -11px 0 var(--line2);padding-bottom:28px}
+.cover{border-bottom:4px solid var(--line2);box-shadow:inset 0 -8px 0 var(--stripe),inset 0 -11px 0 var(--line2);padding-bottom:28px}
 .rings{display:none}
 .scene{position:relative;display:grid;grid-template-columns:minmax(120px,40%) 1fr;align-items:end;gap:4px;margin:18px 0 14px;padding:12px 14px 0 4px;border:4px solid var(--line2);border-radius:20px;background:#8FD3F7;overflow:hidden;isolation:isolate}
 .scene .land{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
@@ -172,19 +172,19 @@ dialog::backdrop{background:rgba(26,29,74,.55)}
 .bubble .sticker{font-size:clamp(1.35rem,6.4vw,2.1rem)}
 .bubble #count{font:400 .88rem/1.3 var(--text);color:var(--ink2)}
 .page,.block{border:3px solid var(--line2);box-shadow:0 4px 0 var(--line2)}
-.btn{border:3px solid var(--line2);background:var(--orange);color:var(--line2);box-shadow:0 4px 0 var(--line2)}
+.btn{border:3px solid var(--line2);background:var(--binder);color:#fff;box-shadow:0 4px 0 var(--line2)}
 .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--line2)}
-.btn.quiet{background:#fff}.btn.danger{border:3px solid var(--down);box-shadow:none}
+.btn.quiet{background:#fff;color:var(--ink)}.btn.danger{border:3px solid var(--down);box-shadow:none}
 .field{border:3px solid var(--line2)}
 .setrow{border:3px solid var(--line2)}
 .pocket{background:var(--t,var(--pocket));border:2px solid var(--line2)}
 .pocket::before{display:none}
 .pocket small,.pocket small b{color:var(--ink)}
-.pocket.blank{border:3px dashed #9A93C4}
+.pocket.blank{border:3px dashed #D99AA0}
 .sticker{border:2px solid var(--line2);box-shadow:0 2px 0 var(--line2)}
 .sticker.none{box-shadow:none}
-.tabs{border-top:4px solid var(--line2);box-shadow:inset 0 4px 0 var(--orange)}
-.tabs a{color:#E4D9F8}
+.tabs{border-top:4px solid var(--line2);box-shadow:inset 0 4px 0 var(--stripe)}
+.tabs a{color:#fff}
 dialog{border:4px solid var(--line2)}
 .empty .hero-svg{width:170px}
 .toast{display:flex;align-items:center;gap:10px;width:max-content;border:3px solid #fff}
@@ -209,7 +209,7 @@ dialog{border:4px solid var(--line2)}
   <section id="v-classeur">
     <div class="scene">
       <svg class="land" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="352" cy="34" r="20" fill="#FFE27A"/><g fill="#fff"><path d="M30 50a14 14 0 0 1 26-8 12 12 0 0 1 22 8z"/><path d="M225 30a11 11 0 0 1 20-6 10 10 0 0 1 18 6z"/></g><path d="M0 150Q80 95 170 140T400 120V220H0z" fill="#7CCB74"/><path d="M0 185Q120 145 240 180T400 170V220H0z" fill="#4FAE62"/></svg>
-      <button class="herobtn" data-act="hero" aria-label="Faire parler le petit collectionneur" id="hero"><svg class="hero-svg" role="img" aria-label="Petit collectionneur avec une tuque et un bâton de hockey" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 270"><g stroke="#241A4F" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g class="h-stick"><path d="M34 22h13v250H34z" fill="#E9B96E"/><path d="M34 22h13v44H34z" fill="#2B2745"/><path d="M34 34l13-5M34 46l13-5M34 58l13-5" stroke="#6A6590" stroke-width="2.5"/></g><path d="M82 188C60 196 58 226 56 272H196C195 230 194 198 170 188Z" fill="#3E6B54"/><path d="M102 180L96 272H158L150 180Z" fill="#8FD3DC"/><path d="M97 176C82 186 82 206 90 272H106C101 236 103 212 113 196Z" fill="#CBE13A"/><path d="M153 176C168 186 168 206 162 272H146C151 236 148 212 138 196Z" fill="#CBE13A"/><path d="M112 168V184C118 194 133 194 139 184V168Z" fill="#F3BFA0"/><path d="M80 194C62 196 50 200 34 184L22 206C38 228 62 236 80 230Z" fill="#3E6B54"/><path d="M37 186L27 206" stroke="#CBE13A" stroke-width="8"/><path d="M41 184L28 211M31 179L18 205" /><path d="M22 168C20 158 28 152 40 153C53 153 58 160 56 170C55 184 47 190 36 189C26 188 23 179 22 168Z" fill="#FFD9BF"/><path d="M37 163H55M38 172H56M39 181H52" stroke-width="3"/><g class="h-card" transform="rotate(12 207 176)"><rect x="184" y="140" width="46" height="64" rx="6" fill="#FFD23F"/><rect x="190" y="147" width="34" height="27" rx="3" fill="#7CCBF5" stroke-width="3"/><path d="M207 150l3.4 6.6 7.3 1-5.300 5.100 1.300 7.300-6.700-3.500-6.700 3.500 1.300-7.300-5.300-5.100 7.300-1z" fill="#fff" stroke-width="2.500"/><path d="M192 183h30M192 192h20" stroke-width="3"/></g><path d="M170 194C182 196 190 204 196 212L212 200L226 220C214 240 190 246 170 236Z" fill="#3E6B54"/><path d="M191 209C188 198 194 190 204 191C215 191 220 199 217 208C213 217 196 219 191 209Z" fill="#FFD9BF"/><path d="M204 192V201" stroke-width="3"/><path d="M72 118C62 114 58 128 65 138C69 144 75 145 79 142Z" fill="#FFD9BF"/><path d="M178 118C188 114 192 128 185 138C181 144 175 145 171 142Z" fill="#FFD9BF"/><path d="M73 96C70 146 88 170 116 179Q125 182 134 179C162 170 180 146 177 96Z" fill="#FFE3CF"/><path d="M71 90L70 126L80 112L84 122L93 106L101 118L110 103L121 116L128 102L141 115L148 103L158 118L164 107L171 124L180 90Z" fill="#6B4630"/><g class="h-pom"><path d="M170 44l-8-14 13 2 3-13 9 10 10-9 1 14 14-1-7 12 12 7-13 5 5 12-14-3-4 12-9-9-10 6z" fill="#FF8A2B" stroke-width="3.500"/><path d="M182 40l6-8M190 47l10-2M180 50l2 8" stroke="#6B35B8" stroke-width="3.500"/></g><path d="M68 88C64 40 92 14 128 15C164 16 187 44 182 88Z" fill="#FF8A2B"/><path d="M74 53C104 39 146 39 177 53L180 66C148 51 102 51 70 66Z" fill="#6B35B8"/><path d="M62 84C100 68 150 68 188 84C192 92 191 100 187 105C150 90 100 90 63 105C59 100 58 92 62 84Z" fill="#6B35B8"/><path d="M82 80L81 95M100 76L99 91M118 74V89M136 74V89M154 76L155 91M171 80L172 96" stroke="#8D5BDA" stroke-width="3"/><path d="M88 115Q98 109 107 113M143 113Q152 109 162 115" stroke="#4A2E1E" stroke-width="4" fill="none"/><g class="h-open"><g stroke="none"><ellipse cx="99" cy="136" rx="12" ry="16" fill="#fff"/><ellipse cx="151" cy="136" rx="12" ry="16" fill="#fff"/><ellipse cx="100" cy="137" rx="9.500" ry="14" fill="#5D86AE"/><ellipse cx="150" cy="137" rx="9.500" ry="14" fill="#5D86AE"/><ellipse cx="100" cy="143" rx="7" ry="7" fill="#9CC4E2"/><ellipse cx="150" cy="143" rx="7" ry="7" fill="#9CC4E2"/><ellipse cx="100" cy="135" rx="5" ry="8" fill="#1C1638"/><ellipse cx="150" cy="135" rx="5" ry="8" fill="#1C1638"/><circle cx="96" cy="130" r="4" fill="#fff"/><circle cx="146" cy="130" r="4" fill="#fff"/><circle cx="104" cy="144" r="2" fill="#fff"/><circle cx="154" cy="144" r="2" fill="#fff"/></g><path d="M85 131C87 121 95 118 101 119C107 119 111 123 113 129M137 129C139 123 143 119 149 119C155 118 163 121 165 131" fill="none" stroke-width="4.500"/></g><g class="h-happy" fill="none" stroke-width="5"><path d="M87 139Q99 122 111 139M139 139Q151 122 163 139"/></g><path d="M123 151L126 153" stroke="#C98A6B" stroke-width="3.500"/><g class="h-smile" transform="translate(0 -4)"><path d="M113 162Q125 171 137 161" fill="none"/></g><g class="h-laugh" transform="translate(0 -7)"><path d="M110 159Q125 164 140 159C139 173 132 177 125 177C118 177 111 173 110 159Z" fill="#8E2B45"/><path d="M117 173Q125 168 133 173" stroke="#FF8FA0" stroke-width="4"/></g><g stroke="none" fill="#FF9E8F" opacity=".6"><ellipse cx="90" cy="156" rx="8" ry="4.500"/><ellipse cx="160" cy="156" rx="8" ry="4.500"/></g></g></svg></button>
+      <button class="herobtn" data-act="hero" aria-label="Faire parler le petit collectionneur" id="hero"><svg class="hero-svg" role="img" aria-label="Petit collectionneur avec une tuque et une carte" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 270"><g stroke="#241A4F" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M82 188C60 196 58 226 56 272H196C195 230 194 198 170 188Z" fill="#3E6B54"/><path d="M102 180L96 272H158L150 180Z" fill="#8FD3DC"/><path d="M97 176C82 186 82 206 90 272H106C101 236 103 212 113 196Z" fill="#CBE13A"/><path d="M153 176C168 186 168 206 162 272H146C151 236 148 212 138 196Z" fill="#CBE13A"/><path d="M112 168V184C118 194 133 194 139 184V168Z" fill="#F3BFA0"/><path d="M80 194C62 196 50 200 34 184L22 206C38 228 62 236 80 230Z" fill="#3E6B54"/><path d="M37 186L27 206" stroke="#CBE13A" stroke-width="8"/><path d="M41 184L28 211M31 179L18 205" /><path d="M22 168C20 158 28 152 40 153C53 153 58 160 56 170C55 184 47 190 36 189C26 188 23 179 22 168Z" fill="#FFD9BF"/><path d="M37 163H55M38 172H56M39 181H52" stroke-width="3"/><g class="h-card" transform="rotate(12 207 176)"><rect x="184" y="140" width="46" height="64" rx="6" fill="#FFD23F"/><rect x="190" y="147" width="34" height="27" rx="3" fill="#7CCBF5" stroke-width="3"/><path d="M207 150l3.4 6.6 7.3 1-5.300 5.100 1.300 7.300-6.700-3.500-6.700 3.500 1.300-7.300-5.300-5.100 7.300-1z" fill="#fff" stroke-width="2.500"/><path d="M192 183h30M192 192h20" stroke-width="3"/></g><path d="M170 194C182 196 190 204 196 212L212 200L226 220C214 240 190 246 170 236Z" fill="#3E6B54"/><path d="M191 209C188 198 194 190 204 191C215 191 220 199 217 208C213 217 196 219 191 209Z" fill="#FFD9BF"/><path d="M204 192V201" stroke-width="3"/><path d="M72 118C62 114 58 128 65 138C69 144 75 145 79 142Z" fill="#FFD9BF"/><path d="M178 118C188 114 192 128 185 138C181 144 175 145 171 142Z" fill="#FFD9BF"/><path d="M73 96C70 146 88 170 116 179Q125 182 134 179C162 170 180 146 177 96Z" fill="#FFE3CF"/><path d="M71 90L70 126L80 112L84 122L93 106L101 118L110 103L121 116L128 102L141 115L148 103L158 118L164 107L171 124L180 90Z" fill="#6B4630"/><g class="h-pom"><path d="M170 44l-8-14 13 2 3-13 9 10 10-9 1 14 14-1-7 12 12 7-13 5 5 12-14-3-4 12-9-9-10 6z" fill="#FF8A2B" stroke-width="3.500"/><path d="M182 40l6-8M190 47l10-2M180 50l2 8" stroke="#6B35B8" stroke-width="3.500"/></g><path d="M68 88C64 40 92 14 128 15C164 16 187 44 182 88Z" fill="#FF8A2B"/><path d="M74 53C104 39 146 39 177 53L180 66C148 51 102 51 70 66Z" fill="#6B35B8"/><path d="M62 84C100 68 150 68 188 84C192 92 191 100 187 105C150 90 100 90 63 105C59 100 58 92 62 84Z" fill="#6B35B8"/><path d="M82 80L81 95M100 76L99 91M118 74V89M136 74V89M154 76L155 91M171 80L172 96" stroke="#8D5BDA" stroke-width="3"/><path d="M88 115Q98 109 107 113M143 113Q152 109 162 115" stroke="#4A2E1E" stroke-width="4" fill="none"/><g class="h-open"><g stroke="none"><ellipse cx="99" cy="136" rx="12" ry="16" fill="#fff"/><ellipse cx="151" cy="136" rx="12" ry="16" fill="#fff"/><ellipse cx="100" cy="137" rx="9.500" ry="14" fill="#5D86AE"/><ellipse cx="150" cy="137" rx="9.500" ry="14" fill="#5D86AE"/><ellipse cx="100" cy="143" rx="7" ry="7" fill="#9CC4E2"/><ellipse cx="150" cy="143" rx="7" ry="7" fill="#9CC4E2"/><ellipse cx="100" cy="135" rx="5" ry="8" fill="#1C1638"/><ellipse cx="150" cy="135" rx="5" ry="8" fill="#1C1638"/><circle cx="96" cy="130" r="4" fill="#fff"/><circle cx="146" cy="130" r="4" fill="#fff"/><circle cx="104" cy="144" r="2" fill="#fff"/><circle cx="154" cy="144" r="2" fill="#fff"/></g><path d="M85 131C87 121 95 118 101 119C107 119 111 123 113 129M137 129C139 123 143 119 149 119C155 118 163 121 165 131" fill="none" stroke-width="4.500"/></g><g class="h-happy" fill="none" stroke-width="5"><path d="M87 139Q99 122 111 139M139 139Q151 122 163 139"/></g><path d="M123 151L126 153" stroke="#C98A6B" stroke-width="3.500"/><g class="h-smile" transform="translate(0 -4)"><path d="M113 162Q125 171 137 161" fill="none"/></g><g class="h-laugh" transform="translate(0 -7)"><path d="M110 159Q125 164 140 159C139 173 132 177 125 177C118 177 111 173 110 159Z" fill="#8E2B45"/><path d="M117 173Q125 168 133 173" stroke="#FF8FA0" stroke-width="4"/></g><g stroke="none" fill="#FF9E8F" opacity=".6"><ellipse cx="90" cy="156" rx="8" ry="4.500"/><ellipse cx="160" cy="156" rx="8" ry="4.500"/></g></g></svg></button>
       <div class="bubble"><span class="sticker" id="total">0,00 $</span><p id="count"></p><p id="say" aria-live="polite">Regarde ma collection!</p></div>
     </div>
     <div class="progress" id="prog" hidden><b></b></div>
@@ -692,9 +692,9 @@ function drawChart(el, pts){
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Valeur du classeur, de ${esc(dShort(pts[0].d))} à ${esc(dShort(last.d))}">
     ${[0, max / 2, max].map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E3E7F4"/><text x="${m.l}" y="${Y(v) - 4}">${esc(money.format(v))}</text>`).join('')}
     <text x="${m.l}" y="${H - 6}">${esc(dShort(pts[0].d))}</text><text x="${W - m.r}" y="${H - 6}" text-anchor="end">${esc(dShort(last.d))}</text>
-    <path d="${path}" fill="none" stroke="#3B41C5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="${path}" fill="none" stroke="#C21F2C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
     <line id="ch" y1="${m.t}" y2="${H - m.b}" stroke="#565B88" stroke-dasharray="3 3" visibility="hidden"/>
-    <circle id="cd" r="5" fill="#3B41C5" stroke="#fff" stroke-width="2" cx="${X(last.d)}" cy="${Y(last.v)}"/>
+    <circle id="cd" r="5" fill="#C21F2C" stroke="#fff" stroke-width="2" cx="${X(last.d)}" cy="${Y(last.v)}"/>
     <text class="end" x="${X(last.d) + 9}" y="${Y(last.v) + 4}">${esc(money.format(last.v))}</text>
   </svg><div class="tip" hidden></div>`;
   const svg = el.firstElementChild, tip = el.lastElementChild, ch = $('#ch', svg), cd = $('#cd', svg);
@@ -765,7 +765,7 @@ function renderItem(){
   if (hs.length > 1){
     const vs = hs.map(h => h[1]), lo = Math.min(...vs), hi = Math.max(...vs), t0 = Date.parse(hs[0][0]), t1 = Date.parse(hs[hs.length-1][0]);
     const pts = hs.map(([k, v]) => ((Date.parse(k) - t0) / (t1 - t0) * 296 + 2).toFixed(1) + ',' + (hi === lo ? 28 : 50 - (v - lo) / (hi - lo) * 44).toFixed(1)).join(' ');
-    spark = `<div><span class="lbl">Son prix depuis le ${esc(dShort(hs[0][0]))}</span><svg class="spark" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="Évolution du prix"><polyline points="${pts}" fill="none" stroke="#3B41C5" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
+    spark = `<div><span class="lbl">Son prix depuis le ${esc(dShort(hs[0][0]))}</span><svg class="spark" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="Évolution du prix"><polyline points="${pts}" fill="none" stroke="#C21F2C" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
       <p class="hint" style="margin:2px 0 0">Plus bas ${esc(money.format(lo))}, plus haut ${esc(money.format(hi))}</p></div>`;
   }
   openSheet('item', head(i.name, esc(i.setName) + ', n° ' + esc(i.num)) + `
