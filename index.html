@@ -271,7 +271,11 @@ const r2 = v => Math.round(v * 100) / 100;
 const ymd = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 const dShort = s => new Date(s + 'T12:00:00').toLocaleDateString('fr-CA', {day:'numeric', month:'short'});
 const VARIANTS = {normal:'Normale', holo:'Holo', reverse:'Reverse', firstEdition:'1re édition'};
-const CONDS = {'':'Non précisé', NM:'Comme neuve', LP:'Bon état', MP:'Jouée', HP:'Abîmée'};
+const CONDS = {'':'Non précisé', NM:'Comme neuve', LP:'Bon état', MP:'Usée', HP:'Très usée', DMG:'Abîmée'};
+/* Part du prix du marché (carte comme neuve) selon l'état : moyennes approximatives. */
+const CFAC = {LP:.8, MP:.6, HP:.35, DMG:.15};
+const fac = i => CFAC[i.cond] || 1;
+const unit = i => i.p && i.p.cad != null ? r2(i.p.cad * fac(i)) : null;
 
 function load(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? {...d, ...v} : d }catch{ return d } }
 let state = load(LS, {v:1, meta:{owner:'', u:0}, items:{}, totals:{}});
@@ -280,7 +284,7 @@ const saveLocal = () => { try{ localStorage.setItem(LSL, JSON.stringify(local)) 
 function saveState(){ try{ localStorage.setItem(LS, JSON.stringify(state)) }catch{ toast("L'appareil manque d'espace : exporte une sauvegarde dans les réglages.") } }
 
 const live = () => Object.values(state.items).filter(i => i && !i.del && i.qty > 0);
-const val = i => i.p && i.p.cad != null ? i.p.cad * i.qty : 0;
+const val = i => (unit(i) || 0) * i.qty;
 const totalValue = () => r2(live().reduce((s, i) => s + val(i), 0));
 const ownedQty = cardId => live().reduce((s, i) => s + (i.cardId === cardId ? i.qty : 0), 0);
 
@@ -490,7 +494,7 @@ const tint = id => TCOL[TYPES[id]] ? ` style="--t:${TCOL[TYPES[id]]}"` : '';
 const heroSvg = () => $('#hero').innerHTML;
 let sayN = 0, happyT = 0;
 function heroSay(){
-  const items = live(), top = [...items].sort((a, b) => ((b.p && b.p.cad) || 0) - ((a.p && a.p.cad) || 0))[0], last = [...items].sort((a, b) => (b.added || 0) - (a.added || 0))[0];
+  const items = live(), top = [...items].sort((a, b) => (unit(b) || 0) - (unit(a) || 0))[0], last = [...items].sort((a, b) => (b.added || 0) - (a.added || 0))[0];
   const many = [...items].sort((a, b) => b.qty - a.qty)[0], lines = ['Regarde ma collection!'];
   if (top) lines.push('Ma plus précieuse : ' + top.name + '!');
   if (last) lines.push('Ma dernière carte : ' + last.name + '.');
@@ -506,7 +510,7 @@ function imgTag(base, name, q = 'low'){
   return base ? `<img loading="lazy" src="${esc(base)}/${q}.webp" alt="${esc(name)}" onerror="noImg(this)">` : `<span class="noimg">${esc(name)}</span>`;
 }
 window.noImg = el => { const s = document.createElement('span'); s.className = 'noimg'; s.textContent = el.alt; el.replaceWith(s) };
-const priceTag = i => i.p && i.p.cad != null ? `<span class="sticker">${esc(money.format(i.p.cad))}</span>` : '';
+const priceTag = i => unit(i) != null ? `<span class="sticker">${esc(money.format(unit(i)))}</span>` : '';
 
 function renderHeader(){
   const o = (state.meta && state.meta.owner || '').trim();
@@ -538,7 +542,7 @@ function renderBinder(){
   for (let p = 0; p * 9 < items.length; p++){
     const chunk = items.slice(p * 9, p * 9 + 9);
     html += `<div class="page"><h3>Page ${p + 1}</h3><div class="grid">` +
-      chunk.map(i => `<button class="pocket"${tint(i.cardId)} data-act="item" data-id="${esc(i.id)}" aria-label="${esc(i.name)}, ${esc(fmt(i.p && i.p.cad))}">${i.qty > 1 ? `<span class="qty">×${i.qty}</span>` : ''}${imgTag(i.img, i.name)}${priceTag(i)}</button>`).join('') +
+      chunk.map(i => `<button class="pocket"${tint(i.cardId)} data-act="item" data-id="${esc(i.id)}" aria-label="${esc(i.name)}, ${esc(fmt(unit(i)))}">${i.qty > 1 ? `<span class="qty">×${i.qty}</span>` : ''}${imgTag(i.img, i.name)}${priceTag(i)}</button>`).join('') +
       (chunk.length < 9 && !f ? `<a class="pocket blank" href="#ajouter" aria-label="Ajouter une carte">+</a>` : '') +
       `</div></div>`;
   }
@@ -663,7 +667,7 @@ function renderValue(){
   let delta = '';
   if (past){ const d = r2(tot - past.v); delta = `<p class="delta ${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲' : '▼'} ${esc(money.format(Math.abs(d)))} ${d >= 0 ? 'de plus' : 'de moins'} qu'il y a une semaine</p>` }
   const paid = items.filter(i => i.paid > 0), paidSum = paid.reduce((s, i) => s + i.paid * i.qty, 0), paidVal = paid.reduce((s, i) => s + val(i), 0);
-  const top = [...items].sort((a, b) => ((b.p && b.p.cad) || 0) - ((a.p && a.p.cad) || 0)).slice(0, 5);
+  const top = [...items].sort((a, b) => (unit(b) || 0) - (unit(a) || 0)).slice(0, 5);
   const mv = items.map(i => ({i, d:histDelta(i)})).filter(x => x.d != null && Math.abs(x.d) >= .03 && x.i.p.cad >= .25).sort((a, b) => b.d - a.d);
   const ups = mv.filter(x => x.d > 0).slice(0, 3), downs = mv.filter(x => x.d < 0).slice(-3).reverse();
   const bySet = new Map(); for (const i of items) bySet.set(i.setName, (bySet.get(i.setName) || 0) + val(i));
@@ -674,11 +678,11 @@ function renderValue(){
     <div class="summary"><span class="sticker">${esc(money.format(tot))}</span><div>${delta}<p>${items.reduce((s, i) => s + i.qty, 0)} cartes, ${new Set(items.map(i => i.cardId)).size} différentes</p></div></div>
     <div class="block"><h2>La valeur du classeur au fil des jours</h2><div class="chart" id="chart"></div>
       ${pts.length > 1 ? `<details><summary>Voir les chiffres</summary><table><tr><th>Jour</th><th>Valeur</th></tr>${pts.slice(-30).reverse().map(p => `<tr><td>${esc(dShort(p.d))}</td><td>${esc(money.format(p.v))}</td></tr>`).join('')}</table></details>` : ''}</div>
-    <div class="block"><h2>Les plus précieuses</h2>${top.map(i => row(i, esc(fmt(i.p && i.p.cad)))).join('')}</div>
+    <div class="block"><h2>Les plus précieuses</h2>${top.map(i => row(i, esc(fmt(unit(i))))).join('')}</div>
     ${ups.length || downs.length ? `<div class="block"><h2>Les prix qui bougent</h2>${ups.map(mover).join('')}${downs.map(mover).join('')}<p class="hint">Changement sur les dernières semaines.</p></div>` : ''}
     <div class="block"><h2>Par extension</h2><div class="bars">${groups.map(g => `<span>${esc(g[0])}</span><i style="width:${Math.max(1, g[1] / gmax * 100)}%"></i><em>${esc(money.format(g[1]))}</em>`).join('')}</div></div>
     ${paid.length ? `<div class="block"><h2>Payé et valeur</h2><p>${paid.length === 1 ? 'Une carte a' : paid.length + ' cartes ont'} un prix payé inscrit : ${esc(money.format(paidSum))} payés, ${esc(money.format(paidVal))} aujourd'hui.</p></div>` : ''}
-    <p class="hint">Prix du marché pour des cartes en bon état, convertis en dollars canadiens${noPrice ? `. ${noPrice === 1 ? 'Une carte est' : noPrice + ' cartes sont'} sans prix connu et ${noPrice === 1 ? 'compte' : 'comptent'} pour 0 $` : ''}.</p>
+    <p class="hint">Prix du marché en dollars canadiens, réduits selon l'état inscrit sur chaque carte. Sans état inscrit, la carte est comptée comme neuve${noPrice ? `. ${noPrice === 1 ? 'Une carte est' : noPrice + ' cartes sont'} sans prix connu et ${noPrice === 1 ? 'compte' : 'comptent'} pour 0 $` : ''}.</p>
     <button class="btn quiet wide" data-act="refresh">Mettre à jour les prix</button>`;
   drawChart($('#chart'), pts);
 }
@@ -765,19 +769,20 @@ function renderItem(){
   if (hs.length > 1){
     const vs = hs.map(h => h[1]), lo = Math.min(...vs), hi = Math.max(...vs), t0 = Date.parse(hs[0][0]), t1 = Date.parse(hs[hs.length-1][0]);
     const pts = hs.map(([k, v]) => ((Date.parse(k) - t0) / (t1 - t0) * 296 + 2).toFixed(1) + ',' + (hi === lo ? 28 : 50 - (v - lo) / (hi - lo) * 44).toFixed(1)).join(' ');
-    spark = `<div><span class="lbl">Son prix depuis le ${esc(dShort(hs[0][0]))}</span><svg class="spark" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="Évolution du prix"><polyline points="${pts}" fill="none" stroke="#C21F2C" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
+    spark = `<div><span class="lbl">Prix du marché depuis le ${esc(dShort(hs[0][0]))}</span><svg class="spark" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="Évolution du prix"><polyline points="${pts}" fill="none" stroke="#C21F2C" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
       <p class="hint" style="margin:2px 0 0">Plus bas ${esc(money.format(lo))}, plus haut ${esc(money.format(hi))}</p></div>`;
   }
   openSheet('item', head(i.name, esc(i.setName) + ', n° ' + esc(i.num)) + `
     <div class="hero">${imgTag(i.img, i.name, 'high')}
-      <div class="side"><span class="sticker${p.cad != null ? '' : ' none'}">${esc(fmt(p.cad))}</span>
+      <div class="side"><span class="sticker${p.cad != null ? '' : ' none'}">${esc(fmt(unit(i)))}</span>
+        ${p.cad != null && fac(i) < 1 ? `<p>${Math.round(fac(i) * 100)} % du prix du marché (${esc(money.format(p.cad))}), selon l'état</p>` : ''}
         ${d != null && Math.abs(d) >= .01 ? `<p class="delta ${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${esc(pct(d))} ces dernières semaines</p>` : ''}
         <p>${esc(VARIANTS[i.variant] || '')}, ${i.lang === 'fr' ? 'en français' : 'en anglais'}${i.rarity ? '<br>' + esc(i.rarity) : ''}</p>
         ${i.qty > 1 && p.cad != null ? `<p><b>${esc(money.format(val(i)))} pour les ${i.qty}</b></p>` : ''}
         ${p.cad != null ? `<p>Source : ${esc(p.src)}, ${esc(String(p.raw).replace('.', ','))} ${p.unit === 'USD' ? '$ US' : '€'}<br>le ${esc(new Date(p.at).toLocaleDateString('fr-CA', {day:'numeric', month:'long'}))}</p>` : `<p>Aucun prix de marché pour cette version.</p>`}</div></div>
     ${spark}
     <div><span class="lbl">Combien?</span><div class="stepper"><button data-act="iqty" data-v="-1" aria-label="Une de moins"${i.qty <= 1 ? ' disabled' : ''}>−</button><output>${i.qty}</output><button data-act="iqty" data-v="1" aria-label="Une de plus">+</button></div></div>
-    <div class="two"><label><span class="lbl">État</span><select class="field" id="icond">${Object.entries(CONDS).map(([k, l]) => `<option value="${k}"${k === (i.cond || '') ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+    <div class="two"><label><span class="lbl">État</span><select class="field" id="icond">${Object.entries(CONDS).map(([k, l]) => `<option value="${k}"${k === (i.cond || '') ? ' selected' : ''}>${l}${CFAC[k] ? ` (${Math.round(CFAC[k] * 100)} %)` : ''}</option>`).join('')}</select></label>
       <label><span class="lbl">Payé par carte ($)</span><input class="field" id="ipaid" inputmode="decimal" placeholder="Facultatif" value="${i.paid != null ? esc(String(i.paid).replace('.', ',')) : ''}"></label></div>
     <button class="btn danger wide" data-act="remove">${confirmDel ? 'Oui, retirer cette carte' : 'Retirer du classeur'}</button>`);
 }
